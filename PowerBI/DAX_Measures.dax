@@ -1,0 +1,232 @@
+// ============================================================================
+// SUPPLIER RELIABILITY & PROCUREMENT RISK INTELLIGENCE
+// DAX Measures Library for Power BI Desktop
+// ============================================================================
+// Data Model Assumption (2-Table Star Schema):
+//   1. Dim_Supplier_Risk     <- Reports/supplier_risk_report.csv (1 row per supplier)
+//   2. Fact_Purchase_Orders  <- Data/Processed/purchase_orders_cleaned.csv (1,200 POs)
+//   Relationship: Dim_Supplier_Risk[supplier_id] (1) -> (*) Fact_Purchase_Orders[supplier_id]
+//
+// Denominator Rule:
+//   * Total Purchase Orders counts all POs (1,200).
+//   * Delivery KPIs (On-Time %, In-Full %, OTIF %, Avg Delay) exclude records
+//     with blank actual_delivery_date (23 POs), using 1,177 delivered orders.
+// ============================================================================
+
+
+// ----------------------------------------------------------------------------
+// 1. VOLUME & SPEND METRICS
+// ----------------------------------------------------------------------------
+
+Total Suppliers =
+DISTINCTCOUNT ( Dim_Supplier_Risk[supplier_id] )
+
+Total Purchase Orders =
+COUNTROWS ( Fact_Purchase_Orders )
+
+Delivered Orders =
+CALCULATE (
+    COUNTROWS ( Fact_Purchase_Orders ),
+    NOT ISBLANK ( Fact_Purchase_Orders[actual_delivery_date] )
+)
+
+Missing Delivery Orders =
+[Total Purchase Orders] - [Delivered Orders]
+
+Total Ordered Qty =
+SUM ( Fact_Purchase_Orders[quantity_ordered] )
+
+Total Received Qty =
+SUM ( Fact_Purchase_Orders[quantity_received] )
+
+Total Shortfall Qty =
+SUM ( Fact_Purchase_Orders[quantity_shortfall] )
+
+Total Procurement Spend =
+SUM ( Fact_Purchase_Orders[order_value] )
+
+
+// ----------------------------------------------------------------------------
+// 2. DELIVERY PERFORMANCE METRICS (STANDARDIZED DELIVERED-ORDER DENOMINATOR)
+// ----------------------------------------------------------------------------
+
+On-Time Orders =
+CALCULATE (
+    COUNTROWS ( Fact_Purchase_Orders ),
+    NOT ISBLANK ( Fact_Purchase_Orders[actual_delivery_date] ),
+    Fact_Purchase_Orders[actual_delivery_date] <= Fact_Purchase_Orders[expected_delivery_date]
+)
+
+In-Full Orders =
+CALCULATE (
+    COUNTROWS ( Fact_Purchase_Orders ),
+    NOT ISBLANK ( Fact_Purchase_Orders[actual_delivery_date] ),
+    NOT ISBLANK ( Fact_Purchase_Orders[quantity_received] ),
+    Fact_Purchase_Orders[quantity_received] >= Fact_Purchase_Orders[quantity_ordered]
+)
+
+OTIF Orders =
+CALCULATE (
+    COUNTROWS ( Fact_Purchase_Orders ),
+    NOT ISBLANK ( Fact_Purchase_Orders[actual_delivery_date] ),
+    NOT ISBLANK ( Fact_Purchase_Orders[quantity_received] ),
+    Fact_Purchase_Orders[actual_delivery_date] <= Fact_Purchase_Orders[expected_delivery_date],
+    Fact_Purchase_Orders[quantity_received] >= Fact_Purchase_Orders[quantity_ordered]
+)
+
+On-Time Delivery % =
+DIVIDE ( [On-Time Orders], [Delivered Orders], BLANK () )
+
+In-Full Delivery % =
+VAR QtyEvaluatedDelivered =
+    CALCULATE (
+        COUNTROWS ( Fact_Purchase_Orders ),
+        NOT ISBLANK ( Fact_Purchase_Orders[actual_delivery_date] ),
+        NOT ISBLANK ( Fact_Purchase_Orders[quantity_received] )
+    )
+RETURN
+    DIVIDE ( [In-Full Orders], QtyEvaluatedDelivered, BLANK () )
+
+OTIF % =
+VAR QtyEvaluatedDelivered =
+    CALCULATE (
+        COUNTROWS ( Fact_Purchase_Orders ),
+        NOT ISBLANK ( Fact_Purchase_Orders[actual_delivery_date] ),
+        NOT ISBLANK ( Fact_Purchase_Orders[quantity_received] )
+    )
+RETURN
+    DIVIDE ( [OTIF Orders], QtyEvaluatedDelivered, BLANK () )
+
+Average Delay Days =
+CALCULATE (
+    AVERAGE ( Fact_Purchase_Orders[delay_days] ),
+    NOT ISBLANK ( Fact_Purchase_Orders[actual_delivery_date] )
+)
+
+// Supplier-level unweighted averages (matches regional_risk_summary & category_risk_summary)
+Avg Supplier On-Time % =
+AVERAGEX (
+    VALUES ( Dim_Supplier_Risk[supplier_id] ),
+    [On-Time Delivery %]
+)
+
+Avg Supplier In-Full % =
+AVERAGEX (
+    VALUES ( Dim_Supplier_Risk[supplier_id] ),
+    [In-Full Delivery %]
+)
+
+Avg Supplier OTIF % =
+AVERAGEX (
+    VALUES ( Dim_Supplier_Risk[supplier_id] ),
+    [OTIF %]
+)
+
+
+// ----------------------------------------------------------------------------
+// 3. RISK SCORING METRICS (DYNAMIC + SUPPLIER MASTER RECONCILED)
+// ----------------------------------------------------------------------------
+
+// Dynamic component scores (respond to all slicers including Item Category)
+OTIF Failure Risk (Dynamic) =
+VAR OtifPct = ROUND ( [OTIF %] * 100, 2 )
+RETURN
+    IF ( ISBLANK ( OtifPct ), BLANK (), ROUND ( 100 - OtifPct, 2 ) )
+
+Late Delivery Risk (Dynamic) =
+VAR OnTimePct = ROUND ( [On-Time Delivery %] * 100, 2 )
+RETURN
+    IF ( ISBLANK ( OnTimePct ), BLANK (), ROUND ( 100 - OnTimePct, 2 ) )
+
+Incomplete Delivery Risk (Dynamic) =
+VAR InFullPct = ROUND ( [In-Full Delivery %] * 100, 2 )
+RETURN
+    IF ( ISBLANK ( InFullPct ), BLANK (), ROUND ( 100 - InFullPct, 2 ) )
+
+Delay Risk (Dynamic) =
+VAR AvgDelay = ROUND ( [Average Delay Days], 2 )
+VAR ClampedDelay = MIN ( MAX ( AvgDelay, 0 ), 15 )
+RETURN
+    IF ( ISBLANK ( AvgDelay ), BLANK (), ROUND ( ( ClampedDelay / 15 ) * 100, 2 ) )
+
+Risk Score (Dynamic) =
+VAR OtifPct = ROUND ( [OTIF %] * 100, 2 )
+VAR OnTimePct = ROUND ( [On-Time Delivery %] * 100, 2 )
+VAR InFullPct = ROUND ( [In-Full Delivery %] * 100, 2 )
+VAR AvgDelay = ROUND ( [Average Delay Days], 2 )
+VAR ClampedDelay = MIN ( MAX ( AvgDelay, 0 ), 15 )
+RETURN
+    IF (
+        ISBLANK ( OtifPct ),
+        BLANK (),
+        ROUND (
+            ( 100 - OtifPct ) * 0.40
+                + ( 100 - OnTimePct ) * 0.25
+                + ( 100 - InFullPct ) * 0.25
+                + ( ( ClampedDelay / 15 ) * 100 ) * 0.10,
+            2
+        )
+    )
+
+// Portfolio average of supplier-level risk scores (exact match to Python & SQL = 64.91)
+Average Risk Score =
+AVERAGE ( Dim_Supplier_Risk[risk_score] )
+
+// Dynamic average across visible suppliers (use when Item Category slicer is active)
+Average Risk Score (Dynamic) =
+AVERAGEX (
+    VALUES ( Dim_Supplier_Risk[supplier_id] ),
+    [Risk Score (Dynamic)]
+)
+
+High-Risk Suppliers =
+CALCULATE (
+    COUNTROWS ( Dim_Supplier_Risk ),
+    Dim_Supplier_Risk[risk_category] = "High Risk"
+)
+
+Medium-Risk Suppliers =
+CALCULATE (
+    COUNTROWS ( Dim_Supplier_Risk ),
+    Dim_Supplier_Risk[risk_category] = "Medium Risk"
+)
+
+Low-Risk Suppliers =
+CALCULATE (
+    COUNTROWS ( Dim_Supplier_Risk ),
+    Dim_Supplier_Risk[risk_category] = "Low Risk"
+)
+
+Supplier Risk Category (Dynamic) =
+VAR Score = [Risk Score (Dynamic)]
+RETURN
+    SWITCH (
+        TRUE (),
+        ISBLANK ( Score ), "No Completed Deliveries",
+        Score >= 70, "High Risk",
+        Score >= 45, "Medium Risk",
+        "Low Risk"
+    )
+
+
+// ----------------------------------------------------------------------------
+// 4. CONDITIONAL FORMATTING & DRILLDOWN HELPERS
+// ----------------------------------------------------------------------------
+
+Risk Color Hex =
+VAR Score = SELECTEDVALUE ( Dim_Supplier_Risk[risk_score], [Average Risk Score] )
+RETURN
+    SWITCH (
+        TRUE (),
+        ISBLANK ( Score ), "#6B7280",
+        Score >= 70, "#C0392B",
+        Score >= 45, "#D68910",
+        "#1E8449"
+    )
+
+Selected Supplier Summary =
+VAR SupName = SELECTEDVALUE ( Dim_Supplier_Risk[supplier_name], "All Suppliers" )
+VAR SupRegion = SELECTEDVALUE ( Dim_Supplier_Risk[region], "All Regions" )
+VAR SupTier = SELECTEDVALUE ( Dim_Supplier_Risk[contract_tier], "All Tiers" )
+RETURN
+    SupName & " | Region: " & SupRegion & " | Tier: " & SupTier

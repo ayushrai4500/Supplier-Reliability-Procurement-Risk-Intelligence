@@ -1,0 +1,21 @@
+supplier_id,supplier_name,region,category_specialty,contract_tier
+SUP001,Supplier 01,North,Electronics,Strategic
+SUP002,Supplier 02,South,Packaging,Preferred
+SUP003,Supplier 03,East,Raw Materials,Standard
+SUP004,Supplier 04,West,Components,Strategic
+SUP005,Supplier 05,Central,MRO,Standard
+SUP006,Supplier 06,North,Packaging,Preferred
+SUP007,Supplier 07,South,Electronics,Standard
+SUP008,Supplier 08,East,Components,Preferred
+SUP009,Supplier 09,West,Raw Materials,Strategic
+SUP010,Supplier 10,Central,MRO,Standard
+SUP011,Supplier 11,North,Components,Preferred
+SUP012,Supplier 12,South,Raw Materials,Standard
+SUP013,Supplier 13,East,Electronics,Strategic
+SUP014,Supplier 14,West,Packaging,Standard
+SUP015,Supplier 15,Central,Components,Preferred
+SUP016,Supplier 16,North,MRO,Standard
+SUP017,Supplier 17,South,Packaging,Strategic
+SUP018,Supplier 18,East,Raw Materials,Preferred
+SUP019,Supplier 19,West,Electronics,Standard
+SUP020,Supplier 20,Central,MRO,Preferred

@@ -1,0 +1,98 @@
+{
+  "name": "Supplier Reliability & Procurement Risk Intelligence",
+  "dataColors": [
+    "#1B365D",
+    "#2E86AB",
+    "#D68910",
+    "#C0392B",
+    "#1E8449",
+    "#5D6D7E",
+    "#8E44AD",
+    "#16A085"
+  ],
+  "background": "#F4F6F9",
+  "foreground": "#1F2937",
+  "tableAccent": "#1B365D",
+  "good": "#1E8449",
+  "neutral": "#D68910",
+  "bad": "#C0392B",
+  "maximum": "#C0392B",
+  "center": "#D68910",
+  "minimum": "#1E8449",
+  "textClasses": {
+    "callout": {
+      "fontSize": 24,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#1B365D"
+    },
+    "title": {
+      "fontSize": 13,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#1F2937"
+    },
+    "header": {
+      "fontSize": 11,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#374151"
+    },
+    "label": {
+      "fontSize": 10,
+      "fontFace": "Segoe UI",
+      "color": "#4B5563"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "color": { "solid": { "color": "#FFFFFF" } },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": { "solid": { "color": "#E5E7EB" } },
+            "radius": 6
+          }
+        ],
+        "visualHeader": [
+          {
+            "foreground": { "solid": { "color": "#1B365D" } }
+          }
+        ]
+      }
+    },
+    "card": {
+      "*": {
+        "categoryLabels": [
+          {
+            "show": true,
+            "color": { "solid": { "color": "#6B7280" } },
+            "fontSize": 10,
+            "fontFamily": "Segoe UI"
+          }
+        ],
+        "labels": [
+          {
+            "color": { "solid": { "color": "#1B365D" } },
+            "fontSize": 24,
+            "fontFamily": "Segoe UI Semibold"
+          }
+        ]
+      }
+    },
+    "slicer": {
+      "*": {
+        "header": [
+          {
+            "fontColor": { "solid": { "color": "#1B365D" } },
+            "textSize": 10,
+            "fontFamily": "Segoe UI Semibold"
+          }
+        ]
+      }
+    }
+  }
+}

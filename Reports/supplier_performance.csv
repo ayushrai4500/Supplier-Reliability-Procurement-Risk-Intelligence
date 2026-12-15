@@ -1,0 +1,21 @@
+supplier_id,supplier_name,region,category_specialty,contract_tier,total_orders,delivered_orders,missing_delivery_orders,on_time_orders,in_full_orders,otif_orders,on_time_rate_pct,in_full_rate_pct,otif_rate_pct,average_delay_days,total_ordered_qty,total_received_qty,total_shortfall_qty,total_order_value
+SUP001,Supplier 01,North,Electronics,Strategic,59,59,0,11,46,6,18.64,77.97,10.17,6.07,30746,29225,1521,3524807.7
+SUP002,Supplier 02,South,Packaging,Preferred,47,47,0,14,38,12,29.79,80.85,25.53,5.53,29247,28085,1162,3551011.3
+SUP003,Supplier 03,East,Raw Materials,Standard,63,63,0,8,40,6,12.7,63.49,9.52,6.92,37163,32512,4651,5308282.16
+SUP004,Supplier 04,West,Components,Strategic,69,66,3,11,48,6,16.67,72.73,9.09,5.39,37353,33179,4174,4424112.71
+SUP005,Supplier 05,Central,MRO,Standard,61,60,1,12,45,9,20.0,75.0,15.0,6.08,33161,30179,2982,3539902.68
+SUP006,Supplier 06,North,Packaging,Preferred,48,46,2,11,34,7,23.91,73.91,15.22,6.13,26927,25322,1605,3082528.34
+SUP007,Supplier 07,South,Electronics,Standard,59,58,1,17,39,11,29.31,67.24,18.97,5.41,38740,33397,5343,5324297.25
+SUP008,Supplier 08,East,Components,Preferred,46,46,0,9,28,7,19.57,60.87,15.22,6.96,25838,21497,4341,3143265.29
+SUP009,Supplier 09,West,Raw Materials,Strategic,55,54,1,9,43,8,16.67,79.63,14.81,6.83,32313,30541,1772,4049367.03
+SUP010,Supplier 10,Central,MRO,Standard,69,67,2,19,47,14,28.36,70.15,20.9,5.4,44832,39779,5053,5579377.65
+SUP011,Supplier 11,North,Components,Preferred,66,65,1,7,49,5,10.77,75.38,7.69,7.37,37420,34624,2796,4930720.84
+SUP012,Supplier 12,South,Raw Materials,Standard,61,57,4,9,46,8,15.79,80.7,14.04,6.96,35356,33149,2207,4280692.05
+SUP013,Supplier 13,East,Electronics,Strategic,48,48,0,11,35,7,22.92,72.92,14.58,5.6,31134,29042,2092,3536789.99
+SUP014,Supplier 14,West,Packaging,Standard,67,67,0,12,45,10,17.91,67.16,14.93,6.04,42084,38579,3505,4982570.24
+SUP015,Supplier 15,Central,Components,Preferred,64,63,1,11,41,7,17.46,65.08,11.11,6.63,39130,34112,5018,4641306.97
+SUP016,Supplier 16,North,MRO,Standard,64,64,0,17,44,11,26.56,68.75,17.19,6.0,43336,38001,5335,5723117.49
+SUP017,Supplier 17,South,Packaging,Strategic,60,59,1,9,52,6,15.25,88.14,10.17,7.41,38649,37874,775,5026308.93
+SUP018,Supplier 18,East,Raw Materials,Preferred,65,63,2,9,55,7,14.29,87.3,11.11,7.71,36350,35102,1248,4953646.16
+SUP019,Supplier 19,West,Electronics,Standard,76,73,3,12,61,11,16.44,83.56,15.07,6.45,43827,40970,2857,5634861.03
+SUP020,Supplier 20,Central,MRO,Preferred,53,52,1,17,35,9,32.69,67.31,17.31,5.56,29939,26835,3104,4207139.91
